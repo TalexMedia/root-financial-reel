@@ -498,7 +498,20 @@ html{scroll-behavior:smooth;overflow-x:clip;-webkit-font-smoothing:antialiased}
 .src{font-size:12.5px;color:var(--txt2);margin-top:1rem}
 .full-row{grid-template-columns:300px 1fr}
 .full-embed{margin:0!important}
-@media(max-width:640px){.reel-row{grid-template-columns:1fr;gap:1.5rem}.reel-phone{max-width:290px;width:100%;margin:0 auto}
+.fb-q{margin-top:1.3rem}.panel .fb-q p{color:var(--txt);font-weight:600}
+.fb-opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:.6rem}
+.fb-opts label{position:relative;cursor:pointer}
+.fb-opts input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.fb-opts span{display:block;min-width:44px;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:var(--bg);font-size:14.5px;line-height:1.5;text-align:center;color:var(--txt)}
+.fb-opts label:hover span{border-color:var(--o)}
+.fb-opts input:checked + span{background:var(--o);border-color:var(--o);color:#fff}
+.fb-opts input:focus-visible + span{outline:3px solid var(--txt);outline-offset:2px}
+.fb textarea{display:block;width:100%;box-sizing:border-box;min-height:84px;margin-top:.6rem;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);font:inherit;font-size:16px;line-height:1.5;color:var(--txt);resize:vertical}
+.fb textarea:focus{outline:2px solid var(--o)}
+.fb-send{margin-top:1.3rem;border:0;cursor:pointer;font-family:inherit}
+.fb-send:disabled{opacity:.6;cursor:default}
+.panel .fb-msg{margin-top:.8rem;min-height:1.6em}
+@media(max-width:640px){.fb-ten{display:grid;grid-template-columns:repeat(5,1fr)}.fb-ten span{min-width:0;padding:10px 0}.reel-row{grid-template-columns:1fr;gap:1.5rem}.reel-phone{max-width:290px;width:100%;margin:0 auto}
  .short-row{grid-template-columns:118px 1fr;gap:1rem}.full-row{grid-template-columns:1fr}.panel{padding:1.15rem 1.1rem}}
 </style>
 </head>
@@ -551,6 +564,34 @@ html{scroll-behavior:smooth;overflow-x:clip;-webkit-font-smoothing:antialiased}
   </div>
 </div>
 <p class="reel-foot" data-talex-scope="personalized" data-fid="f015">Your adviser disclosure is on screen at the end. We'd suggest your compliance team watches the reel before you post it, because it includes a story about a client from your first firm. When you post it, add a link to the full video.</p>
+<form class="panel fb" id="reel-feedback" novalidate>
+  <h3 data-fid="f300">What did you think of the reel?</h3>
+  <p data-fid="f301">Your answers go to Tom and the team at Talex Media. Skip any question you like.</p>
+  <div class="fb-q" role="group" aria-labelledby="fb1"><p id="fb1" data-fid="f302">How would you rate it out of 10?</p><div class="fb-opts fb-ten"><label><input type="radio" name="rating" value="1"/><span>1</span></label><label><input type="radio" name="rating" value="2"/><span>2</span></label><label><input type="radio" name="rating" value="3"/><span>3</span></label><label><input type="radio" name="rating" value="4"/><span>4</span></label><label><input type="radio" name="rating" value="5"/><span>5</span></label><label><input type="radio" name="rating" value="6"/><span>6</span></label><label><input type="radio" name="rating" value="7"/><span>7</span></label><label><input type="radio" name="rating" value="8"/><span>8</span></label><label><input type="radio" name="rating" value="9"/><span>9</span></label><label><input type="radio" name="rating" value="10"/><span>10</span></label></div></div>
+  <div class="fb-q" role="group" aria-labelledby="fb2"><p id="fb2" data-fid="f303">Would you post it?</p><div class="fb-opts"><label><input type="radio" name="post" value="Yes, as it is"/><span>Yes, as it is</span></label><label><input type="radio" name="post" value="Yes, with some changes"/><span>Yes, with some changes</span></label><label><input type="radio" name="post" value="No"/><span>No</span></label></div></div>
+  <div class="fb-q" role="group" aria-labelledby="fb3"><p id="fb3" data-fid="f304">Which parts would you change? Pick as many as you like.</p><div class="fb-opts"><label><input type="checkbox" name="change" value="The opening"/><span>The opening</span></label><label><input type="checkbox" name="change" value="The captions"/><span>The captions</span></label><label><input type="checkbox" name="change" value="The music and sound"/><span>The music and sound</span></label><label><input type="checkbox" name="change" value="The length"/><span>The length</span></label><label><input type="checkbox" name="change" value="The look and colors"/><span>The look and colors</span></label><label><input type="checkbox" name="change" value="Nothing"/><span>Nothing</span></label></div></div>
+  <div class="fb-q"><p id="fb4" data-fid="f305">What would make it better?</p><textarea name="better" maxlength="2000" aria-labelledby="fb4"></textarea></div>
+  <div class="fb-q"><p id="fb5" data-fid="f306">Is there anything else you'd like to tell us?</p><textarea name="other" maxlength="2000" aria-labelledby="fb5"></textarea></div>
+  <button class="cta-primary fb-send" type="submit">Send Feedback</button>
+  <p class="fb-msg" role="status" aria-live="polite"></p>
+</form>
+<script>
+(function(){
+  var f=document.getElementById('reel-feedback'),b=f.querySelector('.fb-send'),m=f.querySelector('.fb-msg');
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var d=new FormData(f),a={rating:Number(d.get('rating'))||null,post:d.get('post'),change:d.getAll('change'),better:(d.get('better')||'').trim(),other:(d.get('other')||'').trim()};
+    if(!a.rating&&!a.post&&!a.change.length&&!a.better&&!a.other){m.textContent='Please answer at least one question first.';return}
+    a.at=Date.now();
+    a.test=!!document.getElementById('tm-edit')||location.hostname!=='talexmedia.github.io'; /* editing on = still being reviewed inside Talex */
+    b.disabled=true;m.textContent='Sending...';
+    fetch('https://talex-media-default-rtdb.firebaseio.com/drafts/root-financial-reel-feedback-b68af47687b1fe24/answers.json',{method:'POST',body:JSON.stringify(a)}).then(function(r){
+      if(!r.ok)throw 0;
+      b.textContent='Sent';m.textContent='Thank you. We got your feedback.';
+    }).catch(function(){b.disabled=false;m.textContent="That didn't send. Your answers are still here, so please try again."});
+  });
+})();
+</script>
 
 <hr class="rule-orange"/>
 
@@ -698,7 +739,7 @@ body.tm-editing .channel-card [data-fid]{position:relative;z-index:2}
    Saved text is rebuilt through an allowlist, never injected as raw HTML.
    Unsaved work stays in localStorage until the server confirms it. */
 (function(){
-  var CFG={"db": "https://talex-media-default-rtdb.firebaseio.com", "key": "root-financial-reel-39c6ea98937bf704", "build": "c986245d60b8", "tags": ["a", "b", "br", "em", "i", "span", "strong"], "classes": []};
+  var CFG={"db": "https://talex-media-default-rtdb.firebaseio.com", "key": "root-financial-reel-39c6ea98937bf704", "build": "195dd7114dcc", "tags": ["a", "b", "br", "em", "i", "span", "strong"], "classes": []};
   var DB=CFG.db, KEY=CFG.key, FIELDS=DB+'/drafts/'+KEY+'/fields';
   var LS_DRAFT='talex-edit-draft:'+KEY+':'+CFG.build, LS_CACHE='talex-edit-cache:'+KEY+':'+CFG.build, LS_CLIENT='talex-edit-client';
   var TAGS={},CLASSES={};CFG.tags.forEach(function(t){TAGS[t.toUpperCase()]=1});CFG.classes.forEach(function(c){CLASSES[c]=1});
